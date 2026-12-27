@@ -7,8 +7,10 @@ const url =
   process.env.TEST_DATABASE_URL ?? 'postgres://credits:credits@localhost:5433/credits_test';
 
 // Tests truncate tables, so never point them at a real database.
-if (!new URL(url).pathname.endsWith('_test')) {
-  throw new Error(`Refusing to run tests: database name must end in "_test" (got ${url})`);
+const databaseName = new URL(url).pathname.slice(1);
+if (!databaseName.endsWith('_test')) {
+  // Name only: the URL holds the password.
+  throw new Error(`Refusing to run tests: database name must end in "_test" (got "${databaseName}")`);
 }
 process.env.DATABASE_URL = url;
 
