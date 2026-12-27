@@ -231,3 +231,121 @@ describe('unexpected errors', () => {
     }
   });
 });
+
+describe('users', () => {
+  it('lists users with balances, ordered by name and then id', async () => {
+    const extra = [
+      { id: '00000000-0000-4000-8000-0000000000c2', name: 'Bob' },
+      { id: '00000000-0000-4000-8000-0000000000c1', name: 'Bob' },
+      { id: '00000000-0000-4000-8000-0000000000d0', name: 'Aaron' },
+    ];
+    for (const user of extra) {
+      await db.getRepository(User).insert(user);
+      await db.getRepository(Balance).insert({ userId: user.id, balance: 0 });
+    }
+    await post('grants', { amount: 42 });
+
+    const response = await call('/api/users');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      { id: extra[2].id, name: 'Aaron', balance: 0 },
+      { id: ALICE, name: 'Alice', balance: 42 },
+      { id: extra[1].id, name: 'Bob', balance: 0 },
+      { id: extra[0].id, name: 'Bob', balance: 0 },
+    ]);
+  });
+
+  it('returns one user', async () => {
+    const response = await call(`/api/users/${ALICE}`);
+
+    expect(response.body).toEqual({ id: ALICE, name: 'Alice', balance: 0 });
+  });
+
+  it.each(['', '/transactions'])('rejects an unknown or malformed id for %s', async (suffix) => {
+    const unknown = await call(`/api/users/${UNKNOWN}${suffix}`);
+    const malformed = await call(`/api/users/nope${suffix}`);
+
+    expect(unknown.body).toEqual(error(404, 'USER_NOT_FOUND'));
+    expect(malformed.body).toEqual(error(400, 'VALIDATION_ERROR'));
+  });
+});
+
+describe('transaction history', () => {
+  const history = (query = '') => call(`/api/users/${ALICE}/transactions${query}`);
+
+  async function grantRows(count: number) {
+    for (let i = 1; i <= count; i++) await post('grants', { amount: i }, { key: `row-${i}` });
+  }
+
+  it('is empty for a new user', async () => {
+    const response = await history();
+
+    expect(response.body).toEqual({ items: [], nextCursor: null });
+  });
+
+  it('pages newest first without repeats, even when rows arrive between pages', async () => {
+    await grantRows(45);
+
+    const first = await history();
+    await post('grants', { amount: 1000 });
+    const second = await history(`?before=${first.body.nextCursor}`);
+    const third = await history(`?before=${second.body.nextCursor}`);
+
+    const pages = [first, second, third].map((page) => page.body.items);
+    expect(pages.map((items) => items.length)).toEqual([20, 20, 5]);
+    expect(pages.flat().map((item) => item.amount)).toEqual(
+      Array.from({ length: 45 }, (_, i) => 45 - i),
+    );
+    expect(third.body.nextCursor).toBeNull();
+    expect(Object.keys(pages[0][0])).toEqual([
+      'id',
+      'type',
+      'amount',
+      'balanceAfter',
+      'description',
+      'createdAt',
+    ]);
+  });
+
+  it('honours the limit and reports no next page when the last one is full', async () => {
+    await grantRows(3);
+
+    const all = await history('?limit=3');
+    const one = await history('?limit=1');
+    const max = await history('?limit=100');
+
+    expect(all.body.nextCursor).toBeNull();
+    expect(one.body).toEqual({ items: [expect.anything()], nextCursor: one.body.items[0].id });
+    expect(max.status).toBe(200);
+  });
+
+  it('accepts the largest bigint as a cursor', async () => {
+    const response = await history('?before=9223372036854775807');
+
+    expect(response.status).toBe(200);
+  });
+
+  it.each([
+    'limit=0',
+    'limit=-1',
+    'limit=101',
+    'limit=abc',
+    'limit=1.5',
+    'limit=',
+    'limit=1&limit=2',
+    'before=abc',
+    'before=0',
+    'before=-1',
+    'before=99999999999999999999',
+    'before=9223372036854775808',
+    'before=',
+    'before=1&before=2',
+    'page=2',
+  ])('rejects ?%s', async (query) => {
+    const response = await history(`?${query}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual(error(400, 'VALIDATION_ERROR'));
+  });
+});

@@ -1,6 +1,7 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import { CreditsService, type ApplyResult } from './credits.service.js';
 import { ApplyTokensDto } from './dto/apply-tokens.dto.js';
+import { ListTransactionsDto } from './dto/list-transactions.dto.js';
 import type { Transaction } from './entities/transaction.entity.js';
 import { IdempotencyKey } from './idempotency-key.decorator.js';
 
@@ -20,6 +21,25 @@ function respond(res: StatusResponse, { transaction, replayed }: ApplyResult) {
 @Controller('users')
 export class CreditsController {
   constructor(private readonly credits: CreditsService) {}
+
+  @Get()
+  list() {
+    return this.credits.listUsers();
+  }
+
+  @Get(':id')
+  get(@Param('id', ParseUUIDPipe) userId: string) {
+    return this.credits.getUser(userId);
+  }
+
+  @Get(':id/transactions')
+  async transactions(
+    @Param('id', ParseUUIDPipe) userId: string,
+    @Query() query: ListTransactionsDto,
+  ) {
+    const { items, nextCursor } = await this.credits.listTransactions(userId, query);
+    return { items: items.map(toTransactionResponse), nextCursor };
+  }
 
   @Post(':id/grants')
   async grant(
