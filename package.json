@@ -1,0 +1,10 @@
+{
+  "name": "token-credits-service",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "engines": { "node": "^22.13.0 || >=24.11.0" },
+  "scripts": {
+    "migrate": "npm run migrate -w api",
+    "seed": "npm run seed -w api"
+  }
+}

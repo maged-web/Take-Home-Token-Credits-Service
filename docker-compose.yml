@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: credits
+      POSTGRES_PASSWORD: credits
+      POSTGRES_DB: credits
+    ports:
+      # 5433 avoids a clash with a locally installed Postgres. Bound to loopback only.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP check: during first-time init the server only listens on the unix socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "credits", "-d", "credits_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
