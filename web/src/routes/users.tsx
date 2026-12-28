@@ -19,9 +19,14 @@ export function Users() {
           {users.map((user) => (
             <li key={user.id}>
               <Link to={`/users/${user.id}`}>
-                <span className="user-name">{user.name}</span>
-                <span className="user-balance">
-                  <strong>{formatNumber(user.balance)}</strong> {tokenWord(user.balance)}
+                <span className="user-row">
+                  <span className="user-name">{user.name}</span>
+                  <span className="user-balance">
+                    <strong>{formatNumber(user.balance)}</strong> {tokenWord(user.balance)}
+                  </span>
+                </span>
+                <span className="user-arrow" aria-hidden="true">
+                  →
                 </span>
               </Link>
             </li>
