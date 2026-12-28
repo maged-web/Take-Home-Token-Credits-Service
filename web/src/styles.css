@@ -9,7 +9,6 @@
   --spend: #a8231a;
   --warn-bg: #fff3d6;
   --warn-ink: #6b4300;
-  --figure: 'Iowan Old Style', Charter, Cambria, Georgia, serif;
 
   color: var(--ink);
   background: var(--page);
@@ -73,7 +72,8 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .user-balance { color: var(--muted); }
 .user-balance strong {
   color: var(--ink);
-  font: 600 1.5rem var(--figure);
+  font-size: 1.5rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -87,7 +87,9 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .balance-figure { color: #c3cbe2; margin-top: 0.25rem; }
 .balance-figure strong {
   color: #fff;
-  font: 600 clamp(2.25rem, 11vw, 4.5rem)/1.1 var(--figure);
+  font-size: clamp(2.25rem, 11vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
   margin-right: 0.5rem;
   overflow-wrap: anywhere;
