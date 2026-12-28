@@ -35,7 +35,8 @@ export async function userLoader({ params, request }: LoaderFunctionArgs) {
     return { ok: true as const, user, page };
   } catch (error) {
     // Returned, not thrown: an error page would unmount the forms and lose
-    // their keys and messages. A refusal such as "user not found" still throws.
+    // unsent input and messages. Sent operations are saved, see pending.ts.
+    // A refusal such as "user not found" still throws.
     if (error instanceof UnknownOutcomeError) return { ok: false as const };
     throw error;
   }
