@@ -58,7 +58,12 @@ export function Reconciliation() {
                 {mismatches.map((row) => (
                   <tr key={row.userId}>
                     <td>
-                      <Link to={`/users/${row.userId}`}>{row.name}</Link>
+                      {/* A user page needs a balance row, so there is none to link to. */}
+                      {row.balance === null ? (
+                        row.name
+                      ) : (
+                        <Link to={`/users/${row.userId}`}>{row.name}</Link>
+                      )}
                     </td>
                     <td className="number" data-label="Balance">
                       {row.balance === null ? 'Missing' : formatDecimal(row.balance)}
