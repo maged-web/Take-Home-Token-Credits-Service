@@ -93,6 +93,7 @@ Errors look like `{ statusCode, code, message }`:
 | 404 | `USER_NOT_FOUND`, `NOT_FOUND` |
 | 409 | `IDEMPOTENCY_CONFLICT`: the key was already used for a different request |
 | 422 | `INSUFFICIENT_BALANCE`, `BALANCE_LIMIT_EXCEEDED` |
+| 500 | `INTERNAL_ERROR`: something unexpected failed. The details are logged, not returned. |
 
 ## Troubleshooting
 
