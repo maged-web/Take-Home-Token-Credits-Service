@@ -106,15 +106,18 @@ export function TokenForm({
         {pending ? text.busy : operation.phase === 'unknown' ? text.retry : text.button}
       </button>
 
-      {/* Always present, so screen readers announce what appears inside. */}
-      <div role="status">
-        {operation.phase === 'success' && <p className="notice success">{operation.message}</p>}
-      </div>
-      <div role="alert">
-        {(operation.phase === 'insufficient' || operation.phase === 'rejected') && (
-          <p className="notice danger">{operation.message}</p>
-        )}
-        {operation.phase === 'unknown' && <p className="notice warning">{operation.message}</p>}
+      {/* Both regions are always present, so screen readers announce what appears
+          inside. They share one box so every message starts at the same height. */}
+      <div>
+        <div role="status">
+          {operation.phase === 'success' && <p className="notice success">{operation.message}</p>}
+        </div>
+        <div role="alert">
+          {(operation.phase === 'insufficient' || operation.phase === 'rejected') && (
+            <p className="notice danger">{operation.message}</p>
+          )}
+          {operation.phase === 'unknown' && <p className="notice warning">{operation.message}</p>}
+        </div>
       </div>
     </form>
   );
