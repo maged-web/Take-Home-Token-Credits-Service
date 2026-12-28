@@ -18,7 +18,8 @@ export type Operation = {
 export type SentOperation = Pick<Operation, 'key' | 'amount' | 'description'>;
 
 const UNKNOWN_MESSAGE =
-  'We could not confirm this went through. Retrying is safe: it is applied only once.';
+  'We could not confirm this went through. The balance shown may be out of date. ' +
+  'Retrying is safe: it is applied only once.';
 
 type MakeKey = () => string;
 

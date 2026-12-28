@@ -154,6 +154,14 @@ describe('outcomeFromError', () => {
   );
 });
 
+describe('the unknown message', () => {
+  it('warns that the balance shown may be out of date', () => {
+    const { message } = outcomeFromError(new UnknownOutcomeError('timeout'));
+
+    expect(message).toContain('The balance shown may be out of date.');
+  });
+});
+
 describe('parseAmount', () => {
   it.each([
     ['1', 1],
