@@ -14,10 +14,22 @@ export type Operation = {
   message: string | null;
 };
 
+// What goes on the wire, and what is saved until the server gives a definite answer.
+export type SentOperation = Pick<Operation, 'key' | 'amount' | 'description'>;
+
+const UNKNOWN_MESSAGE =
+  'We could not confirm this went through. Retrying is safe: it is applied only once.';
+
 type MakeKey = () => string;
 
 export function newOperation(makeKey: MakeKey): Operation {
   return { key: makeKey(), amount: '', description: '', phase: 'idle', message: null };
+}
+
+// A saved operation had no definite answer, so it comes back as unknown.
+export function restore(saved: SentOperation | null, makeKey: MakeKey): Operation {
+  if (!saved) return newOperation(makeKey);
+  return { ...saved, phase: 'unknown', message: UNKNOWN_MESSAGE };
 }
 
 // While pending or unknown, the key may already be applied with these values,
@@ -64,10 +76,7 @@ export function outcomeFromError(error: unknown): ActionResult {
     const outcome = error.code === 'INSUFFICIENT_BALANCE' ? 'insufficient' : 'rejected';
     return { outcome, message: error.message };
   }
-  return {
-    outcome: 'unknown',
-    message: 'We could not confirm this went through. Retrying is safe: it is applied only once.',
-  };
+  return { outcome: 'unknown', message: UNKNOWN_MESSAGE };
 }
 
 // Digits only. Number() alone would accept "1e3", "0x10" and " 10 ".

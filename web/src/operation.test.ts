@@ -6,6 +6,7 @@ import {
   newOperation,
   outcomeFromError,
   parseAmount,
+  restore,
   settle,
   submit,
   type Operation,
@@ -106,6 +107,23 @@ describe('key rules', () => {
 
     expect(submit(pending)).toBe(pending);
     expect(settle(done, { outcome: 'success', message: 'ok' }, makeKey)).toBe(done);
+  });
+});
+
+describe('restore', () => {
+  it('brings a saved operation back as unknown: same key, fields locked', () => {
+    const saved = { key: 'saved-key', amount: '10', description: 'coffee' };
+
+    const restored = restore(saved, keys());
+
+    expect(restored).toMatchObject({ ...saved, phase: 'unknown' });
+    expect(restored.message).toBe(outcomeFromError(new UnknownOutcomeError('timeout')).message);
+    expect(fieldsLocked(restored)).toBe(true);
+    expect(submit(restored).key).toBe('saved-key');
+  });
+
+  it('starts empty when nothing was saved', () => {
+    expect(restore(null, keys())).toEqual(newOperation(keys()));
   });
 });
 

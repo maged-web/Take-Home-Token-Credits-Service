@@ -4,12 +4,13 @@ import type { TransactionKind } from '../api.ts';
 import {
   edit,
   fieldsLocked,
-  newOperation,
   parseAmount,
+  restore,
   settle,
   submit,
   type ActionResult,
 } from '../operation.ts';
+import { loadSent } from '../pending.ts';
 
 const makeKey = () => crypto.randomUUID();
 
@@ -18,9 +19,18 @@ const TEXT = {
   spend: { title: 'Spend tokens', button: 'Spend', busy: 'Spending…', retry: 'Retry spend' },
 };
 
-export function TokenForm({ kind, onSuccess }: { kind: TransactionKind; onSuccess: () => void }) {
+export function TokenForm({
+  userId,
+  kind,
+  onSuccess,
+}: {
+  userId: string;
+  kind: TransactionKind;
+  onSuccess: () => void;
+}) {
   const fetcher = useFetcher<ActionResult>();
-  const [operation, setOperation] = useState(() => newOperation(makeKey));
+  // An operation left over from before a reload or navigation comes back as unknown.
+  const [operation, setOperation] = useState(() => restore(loadSent(userId, kind), makeKey));
   const [amountMissing, setAmountMissing] = useState(false);
   const handled = useRef<ActionResult>(undefined);
   const text = TEXT[kind];

@@ -12,7 +12,6 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from 'react-router';
 import {
-  applyTokens,
   getTransactions,
   getUser,
   UnknownOutcomeError,
@@ -20,8 +19,9 @@ import {
 } from '../api.ts';
 import { TokenForm } from '../components/TokenForm.tsx';
 import { TransactionList } from '../components/TransactionList.tsx';
-import { formatNumber, formatTokens, tokenWord } from '../format.ts';
-import { outcomeFromError, parseAmount, type ActionResult } from '../operation.ts';
+import { formatNumber, tokenWord } from '../format.ts';
+import type { ActionResult } from '../operation.ts';
+import { sendOperation } from '../pending.ts';
 import { ErrorPanel } from './error.tsx';
 
 export async function userLoader({ params, request }: LoaderFunctionArgs) {
@@ -43,23 +43,11 @@ export async function userLoader({ params, request }: LoaderFunctionArgs) {
 
 export async function userAction({ params, request }: ActionFunctionArgs): Promise<ActionResult> {
   const form = await request.formData();
-  const kind = form.get('kind') as TransactionKind;
-  const amount = parseAmount(String(form.get('amount')))!;
-  try {
-    const { replayed } = await applyTokens(
-      params.userId!,
-      kind,
-      { amount, description: String(form.get('description')) },
-      String(form.get('key')),
-    );
-    const done = `${kind === 'grant' ? 'Granted' : 'Spent'} ${formatTokens(amount)}.`;
-    return {
-      outcome: 'success',
-      message: replayed ? `${done} The first attempt had worked; it was applied once.` : done,
-    };
-  } catch (error) {
-    return outcomeFromError(error);
-  }
+  return sendOperation(params.userId!, form.get('kind') as TransactionKind, {
+    key: String(form.get('key')),
+    amount: String(form.get('amount')),
+    description: String(form.get('description')),
+  });
 }
 
 export function userShouldRevalidate({
@@ -77,6 +65,8 @@ export function UserRoute() {
 }
 
 function UserPage() {
+  // The id as the action sees it, which is what saved operations are filed under.
+  const userId = useParams().userId!;
   const result = useLoaderData<typeof userLoader>();
   const revalidator = useRevalidator();
   const navigate = useNavigate();
@@ -121,8 +111,8 @@ function UserPage() {
       )}
 
       <div className="forms">
-        <TokenForm kind="grant" onSuccess={showNewest} />
-        <TokenForm kind="spend" onSuccess={showNewest} />
+        <TokenForm userId={userId} kind="grant" onSuccess={showNewest} />
+        <TokenForm userId={userId} kind="spend" onSuccess={showNewest} />
       </div>
 
       <TransactionList page={data.page} isOlderPage={before !== null} />
