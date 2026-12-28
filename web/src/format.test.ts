@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatTokens, tokenWord } from './format.ts';
+import { formatTokens, tokenWord, formatDecimal, formatDifference } from './format.ts';
 
 describe('token amounts', () => {
   it.each([
@@ -10,5 +10,20 @@ describe('token amounts', () => {
   ])('formats %i as "%s"', (amount, text) => {
     expect(formatTokens(amount)).toBe(text);
     expect(text.endsWith(tokenWord(amount))).toBe(true);
+  });
+});
+
+describe('decimal strings from reconciliation', () => {
+  it('formats totals beyond the safe integer range without rounding', () => {
+    expect(formatDecimal('27021597764222973')).toBe('27,021,597,764,222,973');
+  });
+
+  it.each([
+    ['25', '+25'],
+    ['-70', '-70'],
+    ['0', '0'],
+    ['-27021597764222973', '-27,021,597,764,222,973'],
+  ])('signs a difference of %s', (text, shown) => {
+    expect(formatDifference(text)).toBe(shown);
   });
 });

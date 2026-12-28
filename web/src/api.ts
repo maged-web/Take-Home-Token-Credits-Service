@@ -13,6 +13,16 @@ export type Transaction = {
 
 export type TransactionPage = { items: Transaction[]; nextCursor: string | null };
 
+export type Mismatch = {
+  userId: string;
+  name: string;
+  balance: string | null;
+  expected: string;
+  difference: string;
+};
+
+export type Reconciliation = { checkedUsers: number; mismatches: Mismatch[] };
+
 // The server answered and refused: nothing was saved.
 export class ApiError extends Error {
   constructor(
@@ -71,6 +81,10 @@ export async function getTransactions(userId: string, before: string | null, sig
   const query = before === null ? '' : `?${new URLSearchParams({ before })}`;
   const url = `${userPath(userId)}/transactions${query}`;
   return (await request<TransactionPage>(url, { signal })).data;
+}
+
+export async function getReconciliation(signal?: AbortSignal) {
+  return (await request<Reconciliation>('/api/reconciliation', { signal })).data;
 }
 
 // No abort signal from the caller: cancelling a write would not undo it.

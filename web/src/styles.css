@@ -33,7 +33,13 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   border-bottom: 1px solid var(--line);
 }
 .brand { color: var(--ink); font-weight: 650; text-decoration: none; }
-.topbar-status { color: var(--muted); }
+.topbar-status { color: var(--muted); margin-left: auto; }
+.topbar a[aria-current='page'] { font-weight: 650; text-decoration-thickness: 2px; }
+.page-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.lead { color: var(--muted); }
+.checked { margin-bottom: 0.75rem; }
+.mismatches { margin-top: 1rem; }
+.mismatches .difference { color: var(--spend); font-weight: 700; }
 
 .page {
   display: grid;
@@ -190,4 +196,6 @@ th.number, td.number {
   td:first-child { flex-basis: 100%; }
   td.number { white-space: normal; overflow-wrap: anywhere; }
   .balance-after::before { content: 'Balance '; color: var(--muted); }
+  .mismatches td.number { flex-basis: 100%; text-align: left; }
+  .mismatches td[data-label]::before { content: attr(data-label) ' '; color: var(--muted); font-weight: 400; }
 }

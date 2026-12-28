@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigation } from 'react-router';
+import { Link, NavLink, Outlet, useNavigation } from 'react-router';
 
 export function Loading() {
   return (
@@ -21,6 +21,9 @@ export function Root() {
         <span className="topbar-status" role="status">
           {loading ? 'Loading…' : ''}
         </span>
+        <nav aria-label="Main">
+          <NavLink to="/reconciliation">Reconciliation</NavLink>
+        </nav>
       </header>
       <main className="page" aria-busy={loading}>
         <Outlet />

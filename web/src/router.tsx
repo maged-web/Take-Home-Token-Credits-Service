@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { ErrorPage, NotFound } from './routes/error.tsx';
+import { Reconciliation, reconciliationLoader } from './routes/reconciliation.tsx';
 import { Loading, Root } from './routes/root.tsx';
 import { userAction, userLoader, userShouldRevalidate, UserRoute } from './routes/user.tsx';
 import { Users, usersLoader } from './routes/users.tsx';
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
             shouldRevalidate: userShouldRevalidate,
             Component: UserRoute,
           },
+          { path: 'reconciliation', loader: reconciliationLoader, Component: Reconciliation },
           { path: '*', Component: NotFound },
         ],
       },
