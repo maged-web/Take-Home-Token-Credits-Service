@@ -9,12 +9,11 @@
 
 ## Stack
 
-- **PostgreSQL:** I needed transactions, row locks and constraints, so the database itself helps
-  protect the balance.
-- **NestJS:** validation and error handling have a standard place, so the credit rules sit in one
-  service.
-- **React Router Data Mode:** the page reloads its data after a write, so the balance shown comes
-  from the server and I did not need a state library.
+- **PostgreSQL:** I needed transactions, row locks and constraints. SQLite allows only one writer at a
+  time for the whole database, and MongoDB would need more of these rules in application code.
+- **NestJS:** it is the Node framework I know best.
+- **React Router Data Mode:** I understand your team uses Remix. This uses the same loader and action
+  ideas, while letting me keep NestJS as a separate API.
 
 ## How a spend works
 
@@ -30,8 +29,7 @@ A grant follows the same steps, with a maximum balance check in step 3. The key 
 retrying a spend that emptied the account returns the original, not an error.
 
 I use **READ COMMITTED**. After waiting for the lock, the next query must see what
-the previous request committed. I also tried REPEATABLE READ: parallel requests failed with
-serialization errors (40001), so it would need retry logic.
+the previous request committed.
 
 ## What each protection does
 
@@ -40,16 +38,6 @@ serialization errors (40001), so it would need retry logic.
   updates, where two requests read the same balance and both write a valid result.
 - **UNIQUE (user, key) is the backstop for duplicate charges.**
 - **A trigger rejects UPDATE and DELETE on the history.**
-
-To check this, I removed the lock and ran each parallel test five times, starting from a balance of 100:
-
-| Without the lock | Result |
-|---|---|
-| 20 spends of 10, different keys | All 20 were accepted, 200 tokens in total. The balance ended at 70 or 90, and CHECK never fired. |
-| 20 spends of 10, same key | Charged once, thanks to UNIQUE, but 6 to 9 requests failed with a database error. |
-
-With the lock, exactly 10 of the 20 different spends succeed and the balance ends at 0. With the same
-key, all 20 requests return the same transaction.
 
 ## Idempotency
 
@@ -95,4 +83,4 @@ scheduled reconciliation with an alert.
 
 ## AI use
 
-I made the design decisions and reviewed each phase; Claude Code wrote most of the code.
+I used AI throughout: to discuss the design, to write most of the code with Claude Code, and to help review each phase. I approved each decision and can explain the code.
